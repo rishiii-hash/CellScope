@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <title>Cellscope | Colon tissue review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("cellscopeTheme") || "canopy"; } catch { document.documentElement.dataset.theme = "canopy"; }</script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2824;
+      --muted: #727d77;
+      --line: #dfe4dc;
+      --paper: #f4f5f0;
+      --white: #fff;
+      --forest: #183b31;
+      --forest-soft: #254b3e;
+      --lime: #c9f56c;
+      --nav-active: #2b5144;
+      --status-surface: #214438;
+      --status-border: #416256;
+      --pattern: #d5dbd2;
+      --accent-wash: #edf2e8;
+      --amber: #a16b1c;
+      --amber-bg: #fff2da;
+      --red: #a63d36;
+      --green: #26724c;
+      --mono: "DM Mono", Consolas, monospace;
+      --sans: "DM Sans", "Segoe UI", sans-serif;
+      --display: "Manrope", "Segoe UI", sans-serif;
+    }
+
+    :root[data-theme="lagoon"] { --forest: #153d49; --forest-soft: #235769; --lime: #79e3db; --nav-active: #285969; --status-surface: #1f4c59; --status-border: #47727d; --pattern: #d1dfdf; --accent-wash: #e6f3f3; }
+    :root[data-theme="canyon"] { --forest: #573526; --forest-soft: #704832; --lime: #ffbf77; --nav-active: #79543b; --status-surface: #633e2b; --status-border: #946847; --pattern: #e6d7cc; --accent-wash: #faefe4; }
+    :root[data-theme="berry"] { --forest: #4d3045; --forest-soft: #67435e; --lime: #f1a9c0; --nav-active: #704b66; --status-surface: #583a51; --status-border: #86657d; --pattern: #dfd2dc; --accent-wash: #f6eaf1; }
+    :root[data-theme="olive"] { --forest: #41482a; --forest-soft: #586039; --lime: #d9e881; --nav-active: #626b3e; --status-surface: #4b542f; --status-border: #75804b; --pattern: #dce0ca; --accent-wash: #f0f2de; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background-color: var(--paper); background-image: radial-gradient(var(--pattern) 0.65px, transparent 0.65px); background-size: 15px 15px; color: var(--ink); font-family: var(--sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app-shell { display: grid; min-height: 100vh; grid-template-columns: 232px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; display: flex; height: 100vh; min-height: 620px; flex-direction: column; padding: 26px 16px 18px; background: var(--forest); color: #f4f5ef; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 34px; }
+    .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #c9d5c7; border-radius: 50%; background: white; color: var(--forest); }
+    .brand-mark .icon { width: 21px; height: 21px; }
+    .brand-name { font: 800 16px var(--display); }
+    .brand-sub { margin-top: 2px; color: var(--lime); font: 600 12px "Space Grotesk", var(--display); }
+    .nav-label { padding: 0 10px; color: #8da99a; font: 10px var(--mono); text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; margin: 10px 0 27px; }
+    .nav-item { display: flex; min-height: 42px; align-items: center; gap: 11px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: #bfd0c5; text-align: left; cursor: pointer; }
+    .nav-item.active { background: var(--nav-active); color: white; }
+    .nav-item.active::before { width: 3px; height: 18px; margin-left: -11px; border-radius: 0 3px 3px 0; background: var(--lime); content: ""; }
+    .nav-item .icon { width: 17px; height: 17px; }
+    .nav-item span:last-child { flex: 1; }
+    .nav-count { color: #a8c0b4; font: 10px var(--mono); }
+    .side-spacer { flex: 1; }
+    .model-status { padding: 14px 12px; border: 1px solid var(--status-border); border-radius: 7px; background: var(--status-surface); }
+    .model-status-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #dce8df; font-size: 12px; font-weight: 600; }
+    .model-dot { width: 7px; height: 7px; border-radius: 50%; background: #e8b654; box-shadow: 0 0 0 3px #e8b65424; }
+    .model-status p { margin: 8px 0 0; color: #a8c0b4; font-size: 11px; line-height: 1.55; }
+    .side-foot { display: flex; align-items: center; gap: 9px; padding: 20px 8px 0; color: #d2ded6; }
+    .avatar { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 50%; background: #6c887a; color: white; font: 11px var(--mono); }
+    .side-foot-name { font-size: 11px; font-weight: 600; }
+    .side-foot-role { margin-top: 2px; color: #97b1a2; font-size: 10px; }
+    .main { min-width: 0; padding: 0 44px 40px; }
+    .topbar { display: flex; height: 70px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .breadcrumbs { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+    .crumb-sep { color: #aab2aa; }
+    .breadcrumbs strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 15px; }
+    .quiet-button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 6px; background: #ffffffa8; color: #52615a; cursor: pointer; }
+    .quiet-button:hover { background: white; }
+    .quiet-button .icon { width: 16px; height: 16px; }
+    .header-status { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #eeddbb; border-radius: 4px; background: var(--amber-bg); color: #80551d; font: 10px var(--mono); text-transform: uppercase; }
+    .header-status .model-dot { width: 6px; height: 6px; box-shadow: none; }
+    .header-status.online { border-color: #c7dfcc; background: #e8f4e7; color: #2d704d; }
+    .header-status.online .model-dot { background: #368858; }
+    .page-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 32px 0 24px; animation: rise-in 450ms ease both; }
+    .eyebrow { color: #69796f; font: 10px var(--mono); text-transform: uppercase; }
+    h1 { margin: 8px 0 6px; font: 700 30px/1.15 var(--display); }
+    .intro-copy { margin: 0; color: var(--muted); font-size: 13px; }
+    .date-stamp { display: flex; align-items: center; gap: 8px; padding-bottom: 3px; color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
+    .date-stamp .icon { width: 14px; height: 14px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 25px; border: 1px solid var(--line); border-radius: 7px; background: #ffffffb8; animation: rise-in 500ms 50ms ease both; }
+    .metric { min-height: 93px; padding: 16px 21px 14px; }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .metric-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .metric-label .icon { width: 14px; height: 14px; }
+    .metric-value { margin-top: 7px; font: 700 23px var(--display); }
+    .metric-note { margin-left: 7px; color: #7b867e; font: 10px var(--mono); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .section-heading h2 { margin: 0; font: 700 15px var(--display); }
+    .section-kicker { color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, .85fr); gap: 25px; align-items: start; }
+    .review-panel, .model-panel { min-width: 0; animation: rise-in 550ms 100ms ease both; }
+    .dropzone { position: relative; display: flex; min-height: 302px; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 27px; border: 1px dashed #b9c5ba; border-radius: 7px; background: #fafbf7; text-align: center; transition: border-color 160ms ease, background 160ms ease; }
+    .dropzone.dragging { border-color: #527854; background: #f1f7e8; }
+    .dropzone.has-image { min-height: 360px; align-items: stretch; justify-content: flex-start; padding: 0; border-style: solid; background: #18251f; }
+    .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    .upload-symbol { display: grid; width: 47px; height: 47px; place-items: center; margin-bottom: 15px; border: 1px solid #dce4d9; border-radius: 50%; background: white; color: var(--forest); }
+    .upload-symbol .icon { width: 20px; height: 20px; }
+    .drop-title { margin: 0; font: 700 15px var(--display); }
+    .drop-hint { margin: 7px 0 17px; color: var(--muted); font-size: 12px; }
+    .choose-button { display: inline-flex; min-height: 36px; align-items: center; gap: 8px; padding: 0 13px; border: 1px solid #cbd5cb; border-radius: 5px; background: white; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .choose-button:hover { border-color: #829883; background: #f7faf4; }
+    .choose-button .icon { width: 14px; height: 14px; }
+    .file-types { margin-top: 14px; color: #8b958d; font: 10px var(--mono); }
+    .preview-wrap { position: relative; display: grid; min-height: 312px; flex: 1; place-items: center; padding: 18px; }
+    .preview-image { display: block; max-width: 100%; max-height: 315px; object-fit: contain; }
+    .preview-tag { position: absolute; top: 13px; left: 13px; padding: 6px 8px; border-radius: 3px; background: #101a16cf; color: white; font: 9px var(--mono); text-transform: uppercase; }
+    .image-meta { display: flex; min-height: 49px; align-items: center; justify-content: space-between; gap: 10px; padding: 0 13px; border-top: 1px solid #405047; color: #dce3dd; font-size: 11px; }
+    .image-meta-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .image-meta-size { color: #a8b8ad; font: 10px var(--mono); white-space: nowrap; }
+    .clear-image { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border: 1px solid #526157; border-radius: 4px; background: transparent; color: white; cursor: pointer; }
+    .clear-image .icon { width: 14px; height: 14px; }
+    .analysis-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 0 17px; border-bottom: 1px solid var(--line); }
+    .analysis-copy { display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .analysis-copy .icon { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; color: var(--amber); }
+    .run-button { display: inline-flex; min-height: 39px; flex: 0 0 auto; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 0; border-radius: 5px; background: var(--forest); color: white; font-size: 11px; font-weight: 600; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
+    .run-button:hover:not(:disabled) { transform: translateY(-1px); background: var(--forest-soft); }
+    .run-button:disabled { background: #aab6ac; cursor: not-allowed; }
+    .run-button .icon { width: 14px; height: 14px; }
+    .result-panel { display: none; margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: white; }
+    .result-panel.visible { display: block; animation: rise-in 220ms ease both; }
+    .result-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .result-heading strong { font: 700 14px var(--display); }
+    .result-label { padding: 5px 7px; border-radius: 3px; background: #edf4e9; color: var(--green); font: 10px var(--mono); text-transform: uppercase; }
+    .result-label.cancer { background: #fae8e5; color: var(--red); }
+    .result-detail { margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .result-track { height: 5px; overflow: hidden; margin-top: 13px; border-radius: 5px; background: #e9ede7; }
+    .result-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width 400ms ease; }
+    .result-fill.cancer { background: var(--red); }
+    .review-tools { display: flex; align-items: center; gap: 16px; }
+    .model-picker { display: grid; gap: 4px; }
+    .model-picker-label { color: var(--muted); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .model-picker select { min-width: 175px; min-height: 34px; padding: 0 30px 0 10px; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 600; }
+    .explanation-panel { display: none; margin-top: 14px; padding: 17px; border: 1px solid var(--line); border-radius: 7px; background: linear-gradient(145deg, #fff 0%, #fbfcf8 100%); }
+    .explanation-panel.visible { display: block; animation: rise-in 260ms ease both; }
+    .explanation-panel.unavailable .cam-grid, .explanation-panel.unavailable .cam-legend, .explanation-panel.unavailable .cam-controls { display: none; }
+    .explanation-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+    .explanation-icon { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border: 1px solid #d7e5d8; border-radius: 7px; background: var(--accent-wash); color: var(--forest); }
+    .explanation-icon .icon { width: 17px; height: 17px; }
+    .explanation-title { min-width: 0; flex: 1; }
+    .explanation-title .eyebrow { font-size: 9px; }
+    .explanation-title h3 { margin: 3px 0 0; font: 700 14px var(--display); }
+    .cam-badge { padding: 6px 8px; border: 1px solid #dfe5db; border-radius: 4px; background: #f7f9f4; color: #55665b; font: 9px var(--mono); text-transform: uppercase; }
+    .cam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .cam-figure { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #e2e7df; border-radius: 6px; background: #18251f; }
+    .cam-figure figcaption { display: flex; min-height: 34px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; background: #fff; color: #35443c; font-size: 10px; font-weight: 600; }
+    .cam-figure figcaption span { color: #8a958d; font: 8px var(--mono); text-transform: uppercase; }
+    .cam-image { display: block; width: 100%; height: 208px; object-fit: contain; }
+    .cam-controls { display: grid; gap: 8px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .cam-controls-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #3d4f47; font: 600 11px var(--display); }
+    .cam-level-value { color: #5c7266; font: 10px var(--mono); }
+    .cam-slider-wrap { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+    .cam-slider-wrap span { color: #7a8a81; font: 10px var(--mono); text-transform: uppercase; }
+    .cam-slider-wrap input[type="range"] { width: 100%; accent-color: #2f6f63; }
+    .cam-legend { display: flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 9px; }
+    .cam-gradient { width: 82px; height: 7px; border-radius: 8px; background: linear-gradient(90deg, #182739, #24746c, #d6bb5b, #e1684f); }
+    .cam-note { margin: 10px 0 0; color: #718078; font-size: 10px; line-height: 1.5; }
+    .model-panel { border: 1px solid var(--line); border-radius: 7px; background: #ffffffc9; }
+    .model-panel-top { padding: 17px 17px 15px; border-bottom: 1px solid var(--line); }
+    .model-panel-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .model-panel-title h2 { margin: 0; font: 700 14px var(--display); }
+    .version { padding: 5px 7px; border: 1px solid var(--line); border-radius: 3px; color: #627067; font: 9px var(--mono); }
+    .model-file { display: flex; align-items: center; gap: 10px; margin-top: 17px; }
+    .model-file-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 5px; background: var(--accent-wash); color: var(--forest); }
+    .model-file-icon .icon { width: 17px; height: 17px; }
+    .model-file-name { overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .model-file-meta { margin-top: 3px; color: var(--muted); font: 9px var(--mono); }
+    .model-details { padding: 4px 17px 10px; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e9ece6; font-size: 11px; }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-row span:first-child { color: var(--muted); }
+    .detail-row span:last-child { font-family: var(--mono); font-size: 10px; text-align: right; }
+    .class-list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+    .class-chip { padding: 4px 6px; border: 1px solid #e0e5dd; border-radius: 3px; background: #f7f8f4; color: #526158; font: 9px var(--mono); }
+    .confusion { padding: 15px 17px 17px; border-top: 1px solid var(--line); }
+    .confusion-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .confusion-head strong { font-size: 11px; }
+    .confusion-head span { color: var(--muted); font: 9px var(--mono); }
+    .confusion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
+    .confusion-cell { min-height: 60px; padding: 10px; background: #fafbf8; }
+    .confusion-cell.good { background: #f1f7e9; }
+    .confusion-value { font: 700 18px var(--display); }
+    .confusion-label { margin-top: 3px; color: var(--muted); font: 9px var(--mono); }
+    .safety-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 17px; padding: 11px 12px; border-left: 2px solid #d4a04e; background: #fff8eb; color: #725a33; font-size: 10px; line-height: 1.55; }
+    .safety-note .icon { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 1px; }
+    .footer-line { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; color: #818b83; font: 9px var(--mono); }
+    .app-view:not(.active) { display: none; }
+    .secondary-view { animation: rise-in 260ms ease both; }
+    .secondary-view .page-intro { padding-top: 32px; }
+    .view-content { max-width: 920px; }
+    .view-surface { overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: #ffffffd9; }
+    .view-surface + .view-surface { margin-top: 18px; }
+    .view-surface-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 19px; border-bottom: 1px solid var(--line); }
+    .view-surface-head h2 { margin: 0; font: 700 14px var(--display); }
+    .view-surface-head span { color: var(--muted); font: 10px var(--mono); }
+    .empty-state { padding: 40px 20px; color: var(--muted); text-align: center; }
+    .empty-state .icon { width: 23px; height: 23px; margin-bottom: 10px; color: #8b9b8e; }
+    .empty-state p { margin: 0; font-size: 12px; }
+    .record-list { display: grid; }
+    .record-item { display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(135px, 1.4fr) minmax(90px, .8fr) minmax(130px, 1fr); align-items: center; gap: 14px; padding: 14px 19px; border-bottom: 1px solid #e9ece6; }
+    .record-item:last-child { border-bottom: 0; }
+    .record-name { overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .record-label { color: var(--muted); font-size: 11px; }
+    .record-confidence, .record-time { color: #66746b; font: 10px var(--mono); }
+    .record-label.cancer { color: var(--red); }
+    .record-label.benign { color: var(--green); }
+    .spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec-item { min-height: 76px; padding: 17px 19px; border-bottom: 1px solid #e9ece6; }
+    .spec-item:nth-child(odd) { border-right: 1px solid #e9ece6; }
+    .spec-label { color: var(--muted); font-size: 11px; }
+    .spec-value { margin-top: 7px; font: 600 13px var(--display); }
+    .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 17px 19px; border-bottom: 1px solid #e9ece6; }
+    .settings-row:last-child { border-bottom: 0; }
+    .settings-title { font-size: 12px; font-weight: 600; }
+    .settings-description { max-width: 500px; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .toggle-input { width: 18px; height: 18px; accent-color: var(--forest); cursor: pointer; }
+    .text-button { display: inline-flex; min-height: 34px; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid #d8c4c0; border-radius: 5px; background: white; color: #90463d; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .text-button:hover { background: #fff6f4; }
+    .text-button .icon { width: 14px; height: 14px; }
+    .toast { position: fixed; right: 24px; bottom: 22px; z-index: 5; max-width: min(390px, calc(100vw - 32px)); padding: 13px 15px; border: 1px solid #4c5f54; border-radius: 5px; background: #20382e; box-shadow: 0 10px 30px #17261f30; color: white; font-size: 12px; line-height: 1.5; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity 160ms ease, transform 160ms ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+    @keyframes rise-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1000px) { .main { padding-right: 27px; padding-left: 27px; } .workspace-grid { grid-template-columns: minmax(0, 1.2fr) minmax(270px, .8fr); gap: 17px; } }
+    @media (max-width: 760px) {
+      .app-shell { grid-template-columns: 62px minmax(0, 1fr); }
+      .sidebar { align-items: center; padding: 20px 8px 14px; }
+      .brand { padding: 0 0 30px; }
+      .brand-copy, .nav-label, .nav-item span:not(.nav-icon), .nav-count, .model-status, .side-foot-copy { display: none; }
+      .nav-list { width: 100%; }
+      .nav-item { justify-content: center; padding: 0; }
+      .nav-item.active::before { position: absolute; left: 0; margin: 0; }
+      .nav-item .icon { width: 18px; height: 18px; }
+      .side-foot { padding: 14px 0 0; }
+      .main { padding: 0 20px 30px; }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .model-panel { max-width: none; }
+    }
+    @media (max-width: 520px) {
+      .main { padding-right: 14px; padding-left: 14px; }
+      .topbar { height: 58px; }
+      .breadcrumbs { font-size: 10px; }
+      .top-actions { gap: 8px; }
+      .header-status { padding: 6px 7px; font-size: 8px; }
+      .page-intro { align-items: flex-start; padding: 25px 0 18px; }
+      h1 { font-size: 25px; }
+      .intro-copy { max-width: 275px; font-size: 11px; line-height: 1.5; }
+      .date-stamp { display: none; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .review-tools { width: 100%; align-items: flex-end; justify-content: space-between; }
+      .cam-grid { grid-template-columns: 1fr; }
+      .cam-image { height: 220px; }
+      .metrics { margin-bottom: 22px; }
+      .metric { min-height: 80px; padding: 12px 9px; }
+      .metric-label { gap: 4px; font-size: 9px; }
+      .metric-value { font-size: 19px; }
+      .metric-note { display: block; margin: 2px 0 0; font-size: 8px; }
+      .dropzone { min-height: 260px; padding: 18px; }
+      .dropzone.has-image { min-height: 315px; }
+      .preview-wrap { min-height: 270px; padding: 15px; }
+      .preview-image { max-height: 270px; }
+      .analysis-row { align-items: flex-start; flex-direction: column; }
+      .run-button { width: 100%; }
+      .cam-image { height: 170px; }
+      .footer-line { flex-direction: column; }
+      .record-item { grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; }
+      .record-name { grid-column: 1; }
+      .record-label { grid-column: 1; }
+      .record-confidence { grid-column: 2; grid-row: 1; text-align: right; }
+      .record-time { grid-column: 2; grid-row: 2; text-align: right; }
+      .settings-row { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand"><div class="brand-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></div><div class="brand-copy"><div class="brand-name">cellscope</div><div class="brand-sub">by Rishi</div></div></div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list">
+        <button class="nav-item active" type="button" aria-current="page" data-view="review" title="Review"><i data-lucide="microscope" class="icon" aria-hidden="true"></i><span>Review</span></button>
+        <button class="nav-item" type="button" data-view="cases" title="Cases"><i data-lucide="layers-2" class="icon" aria-hidden="true"></i><span>Cases</span><span class="nav-count" id="caseCount">0</span></button>
+        <button class="nav-item" type="button" data-view="model" title="Model"><i data-lucide="scan-search" class="icon" aria-hidden="true"></i><span>Model</span></button>
+      </nav>
+      <div class="nav-label">System</div>
+      <nav class="nav-list">
+        <button class="nav-item" type="button" data-view="activity" title="Activity"><i data-lucide="activity" class="icon" aria-hidden="true"></i><span>Activity</span></button>
+        <button class="nav-item" type="button" data-view="settings" title="Settings"><i data-lucide="settings-2" class="icon" aria-hidden="true"></i><span>Settings</span></button>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="model-status"><div class="model-status-head"><span>Inference service</span><span class="model-dot" id="serviceDot" aria-hidden="true"></span></div><p id="serviceDescription">Checking local model…</p></div>
+      <div class="side-foot"><div class="avatar">CS</div><div class="side-foot-copy"><div class="side-foot-name">Local workspace</div><div class="side-foot-role">Research preview</div></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong id="breadcrumbTitle">Colon tissue</strong></div><div class="top-actions"><div class="header-status" id="headerStatus"><span class="model-dot" aria-hidden="true"></span><span id="headerStatusText">Checking model</span></div><button class="quiet-button" id="helpButton" type="button" aria-label="About this workspace" title="About this workspace"><i data-lucide="circle-help" class="icon" aria-hidden="true"></i></button></div></header>
+      <div class="app-view active" id="reviewView">
+      <section class="page-intro" aria-labelledby="pageTitle"><div><div class="eyebrow">Image review · binary classifier</div><h1 id="pageTitle">Colon tissue</h1><p class="intro-copy">Compare the two local models and see which image regions influenced each prediction.</p></div><div class="date-stamp"><i data-lucide="scan-eye" class="icon" aria-hidden="true"></i>GRAD-CAM ENABLED</div></section>
+
+      <section class="metrics" aria-label="Supplied original-model benchmark">
+        <div class="metric"><div class="metric-label"><i data-lucide="badge-check" class="icon" aria-hidden="true"></i>Original model accuracy</div><div class="metric-value">99.87%<span class="metric-note">1,498 / 1,500</span></div></div>
+        <div class="metric"><div class="metric-label"><i data-lucide="chart-no-axes-combined" class="icon" aria-hidden="true"></i>Original model ROC-AUC</div><div class="metric-value">1.000<span class="metric-note">rounded</span></div></div>
+        <div class="metric"><div class="metric-label"><i data-lucide="database" class="icon" aria-hidden="true"></i>Original test images</div><div class="metric-value">1,500<span class="metric-note">750 per class</span></div></div>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="review-panel" aria-labelledby="reviewTitle">
+          <div class="section-heading"><h2 id="reviewTitle">New image review</h2><div class="review-tools"><span class="section-kicker">JPEG · PNG · WEBP</span><label class="model-picker"><span class="model-picker-label">Analyze with</span><select id="selectedModel" aria-label="Choose model for analysis"><option value="original">Original model</option><option value="stain_augmented">Stain-augmented model</option></select></label></div></div>
+          <div class="dropzone" id="dropzone">
+            <input class="file-input" id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a histology image">
+            <div class="upload-symbol"><i data-lucide="image-plus" class="icon" aria-hidden="true"></i></div><p class="drop-title">Drop a tissue image here</p><p class="drop-hint">or choose a file from this device</p><button class="choose-button" id="chooseButton" type="button"><i data-lucide="folder-open" class="icon" aria-hidden="true"></i>Choose image</button><div class="file-types">PNG, JPG, WEBP · max 20 MB</div>
+          </div>
+          <div class="analysis-row"><div class="analysis-copy"><i data-lucide="info" class="icon" aria-hidden="true"></i><span>Images are sent only to the model service running on this computer, not to a third-party service.</span></div><button class="run-button" id="analyzeButton" type="button" disabled><i data-lucide="scan-search" class="icon" aria-hidden="true"></i><span>Choose an image</span></button></div>
+          <div class="result-panel" id="resultPanel" aria-live="polite"><div class="result-heading"><strong id="resultTitle">Model result</strong><span class="result-label" id="resultLabel"></span></div><div class="result-detail" id="resultDetail"></div><div class="result-track"><div class="result-fill" id="resultFill"></div></div></div>
+          <section class="explanation-panel" id="explanationPanel" aria-label="Grad-CAM explanation" aria-live="polite">
+            <div class="explanation-heading"><div class="explanation-icon"><i data-lucide="scan-eye" class="icon" aria-hidden="true"></i></div><div class="explanation-title"><div class="eyebrow">Visual explanation</div><h3>What influenced this result?</h3></div><span class="cam-badge">Grad-CAM</span></div>
+            <div class="cam-grid">
+              <figure class="cam-figure"><figcaption>Original image <span>input</span></figcaption><img class="cam-image" id="camOriginal" alt="Original tissue image used for this prediction"></figure>
+              <figure class="cam-figure"><figcaption>Influence overlay <span id="camLayerLabel">feature map</span></figcaption><img class="cam-image" id="camOverlay" alt="Grad-CAM heatmap overlay for the selected prediction"></figure>
+            </div>
+            <div class="cam-controls" id="camControls">
+              <div class="cam-controls-head"><span>Grad-CAM level</span><span class="cam-level-value" id="camLevelValue">70%</span></div>
+              <div class="cam-slider-wrap">
+                <span>Low</span>
+                <input id="camIntensity" type="range" min="0" max="100" value="70" aria-label="Adjust Grad-CAM overlay intensity">
+                <span>High</span>
+              </div>
+            </div>
+            <div class="cam-legend"><span>Lower influence</span><span class="cam-gradient" aria-hidden="true"></span><span>Higher influence</span></div>
+            <p class="cam-note" id="camNote">Warmer colors mark image regions that contributed more to this model output. This visualization is an aid for inspecting the model, not a medical explanation.</p>
+          </section>
+        </section>
+
+        <aside class="model-panel" aria-labelledby="modelTitle">
+          <div class="model-panel-top"><div class="model-panel-title"><h2 id="modelTitle">Original model snapshot</h2><span class="version">KERAS</span></div><div class="model-file"><div class="model-file-icon"><i data-lucide="file-box" class="icon" aria-hidden="true"></i></div><div style="min-width:0"><div class="model-file-name" title="colon_histology_model.keras">colon_histology_model.keras</div><div class="model-file-meta">29.1 MB · binary classifier</div></div></div></div>
+          <div class="model-details"><div class="detail-row"><span>Decision threshold</span><span>0.50</span></div><div class="detail-row"><span>Output classes</span><span class="class-list"><span class="class-chip">adenocarcinoma</span><span class="class-chip">benign</span></span></div><div class="detail-row"><span>Evaluation split</span><span>held-out · n=1,500</span></div></div>
+          <div class="confusion"><div class="confusion-head"><strong>Original model outcomes</strong><span>ACTUAL × PREDICTED</span></div><div class="confusion-grid" aria-label="Original model confusion matrix: 750 adenocarcinoma correctly classified; 750 benign samples, 748 correctly classified and 2 incorrectly classified"><div class="confusion-cell good"><div class="confusion-value">750</div><div class="confusion-label">adenocarcinoma · correct</div></div><div class="confusion-cell"><div class="confusion-value">0</div><div class="confusion-label">adenocarcinoma · missed</div></div><div class="confusion-cell"><div class="confusion-value">2</div><div class="confusion-label">benign · flagged</div></div><div class="confusion-cell good"><div class="confusion-value">748</div><div class="confusion-label">benign · correct</div></div></div></div>
+        </aside>
+      </div>
+      <div class="safety-note"><i data-lucide="triangle-alert" class="icon" aria-hidden="true"></i><span>Research preview only. These test metrics do not establish clinical performance. This tool is not for diagnosis or treatment decisions.</span></div>
+      </div>
+
+      <section class="app-view secondary-view" id="casesView" aria-labelledby="casesTitle">
+        <div class="page-intro"><div><div class="eyebrow">Local session history</div><h1 id="casesTitle">Cases</h1><p class="intro-copy">Prediction summaries from this browser session. Uploaded images are never saved here.</p></div></div>
+        <div class="view-content view-surface"><div class="view-surface-head"><h2>Reviewed images</h2><span id="caseSummary">0 CASES</span></div><div class="record-list" id="caseList"></div></div>
+      </section>
+
+      <section class="app-view secondary-view" id="modelView" aria-labelledby="modelPageTitle">
+        <div class="page-intro"><div><div class="eyebrow">Model card · local Keras export</div><h1 id="modelPageTitle">Model</h1><p class="intro-copy">Architecture, class mapping, and held-out evaluation for this model snapshot.</p></div></div>
+        <div class="view-content">
+          <section class="view-surface"><div class="view-surface-head"><h2>Original model details</h2><span>LOADED LOCALLY</span></div><div class="spec-grid"><div class="spec-item"><div class="spec-label">Artifact</div><div class="spec-value">colon_histology_model.keras</div></div><div class="spec-item"><div class="spec-label">Architecture</div><div class="spec-value">EfficientNetB0 · sigmoid output</div></div><div class="spec-item"><div class="spec-label">Input</div><div class="spec-value">224 × 224 · RGB</div></div><div class="spec-item"><div class="spec-label">Decision threshold</div><div class="spec-value">0.50</div></div><div class="spec-item"><div class="spec-label">Output score</div><div class="spec-value">Probability of benign class</div></div><div class="spec-item"><div class="spec-label">Classes</div><div class="spec-value">adenocarcinoma · benign</div></div></div></section>
+          <section class="view-surface"><div class="view-surface-head"><h2>Original model held-out evaluation</h2><span>N = 1,500</span></div><div class="spec-grid"><div class="spec-item"><div class="spec-label">Accuracy</div><div class="spec-value">99.87%</div></div><div class="spec-item"><div class="spec-label">ROC-AUC</div><div class="spec-value">0.999993</div></div><div class="spec-item"><div class="spec-label">Adenocarcinoma correct</div><div class="spec-value">750 / 750</div></div><div class="spec-item"><div class="spec-label">Benign correct</div><div class="spec-value">748 / 750</div></div></div><div class="safety-note" style="margin:0 18px 18px"><i data-lucide="triangle-alert" class="icon" aria-hidden="true"></i><span>Evaluation scores describe the supplied test set only and are not evidence of clinical readiness.</span></div></section>
+        </div>
+      </section>
+
+      <section class="app-view secondary-view" id="activityView" aria-labelledby="activityTitle">
+        <div class="page-intro"><div><div class="eyebrow">This browser session</div><h1 id="activityTitle">Activity</h1><p class="intro-copy">Recent actions in this review workspace.</p></div></div>
+        <div class="view-content view-surface"><div class="view-surface-head"><h2>Recent activity</h2><span>SESSION ONLY</span></div><div class="record-list" id="activityList"></div></div>
+      </section>
+
+      <section class="app-view secondary-view" id="settingsView" aria-labelledby="settingsTitle">
+        <div class="page-intro"><div><div class="eyebrow">Workspace preferences</div><h1 id="settingsTitle">Settings</h1><p class="intro-copy">Control what this browser session keeps.</p></div></div>
+        <div class="view-content view-surface">
+          <div class="view-surface-head"><h2>Privacy & history</h2><span>LOCAL ONLY</span></div>
+          <div class="settings-row"><div><div class="settings-title">Color theme</div><div class="settings-description">Choose a palette for the workspace.</div></div><a class="text-button" href="/themes" style="text-decoration:none">Browse themes</a></div>
+          <div class="settings-row"><div><div class="settings-title">Brand typography</div><div class="settings-description">Preview wordmark and byline font options.</div></div><a class="text-button" href="/fonts" style="text-decoration:none">Browse fonts</a></div>
+          <div class="settings-row"><div><div class="settings-title">Keep case summaries this session</div><div class="settings-description">Stores class and confidence only in this tab's session storage. Image data and filenames are not stored.</div></div><input class="toggle-input" id="historyToggle" type="checkbox" checked aria-label="Keep case summaries this session"></div>
+          <div class="settings-row"><div><div class="settings-title">Clear case history</div><div class="settings-description">Remove saved prediction summaries from the current browser session.</div></div><button class="text-button" id="clearHistoryButton" type="button"><i data-lucide="trash-2" class="icon" aria-hidden="true"></i>Clear history</button></div>
+        </div>
+      </section>
+      <footer class="footer-line"><span>CELLSCOPE · LOCAL MODEL WORKSPACE</span><span>METRICS FROM PROVIDED EXPORT</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const input = document.querySelector("#imageInput");
+    const dropzone = document.querySelector("#dropzone");
+    const analyzeButton = document.querySelector("#analyzeButton");
+    const toast = document.querySelector("#toast");
+    const resultPanel = document.querySelector("#resultPanel");
+    const explanationPanel = document.querySelector("#explanationPanel");
+    const selectedModel = document.querySelector("#selectedModel");
+    const camOriginal = document.querySelector("#camOriginal");
+    const camOverlay = document.querySelector("#camOverlay");
+    const camLayerLabel = document.querySelector("#camLayerLabel");
+    const camIntensity = document.querySelector("#camIntensity");
+    const camLevelValue = document.querySelector("#camLevelValue");
+    const camNote = document.querySelector("#camNote");
+    const headerStatus = document.querySelector("#headerStatus");
+    const headerStatusText = document.querySelector("#headerStatusText");
+    const serviceDot = document.querySelector("#serviceDot");
+    const serviceDescription = document.querySelector("#serviceDescription");
+    let imageFile = null;
+    let previewUrl = null;
+    let toastTimer = null;
+    let historyEnabled = sessionStorage.getItem("cellscopeHistoryEnabled") !== "false";
+    let caseHistory = readSessionList("cellscopeCases");
+    let activityHistory = readSessionList("cellscopeActivity");
+
+    function readSessionList(key) {
+      try {
+        const value = JSON.parse(sessionStorage.getItem(key) || "[]");
+        return Array.isArray(value) ? value : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeSessionList(key, value) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        showToast("This browser session cannot store local history.");
+      }
+    }
+
+    function recordActivity(action) {
+      activityHistory.unshift({ action, time: new Date().toISOString() });
+      activityHistory = activityHistory.slice(0, 50);
+      writeSessionList("cellscopeActivity", activityHistory);
+      renderActivity();
+    }
+
+    function renderCases() {
+      const list = document.querySelector("#caseList");
+      const count = document.querySelector("#caseCount");
+      const summary = document.querySelector("#caseSummary");
+      list.replaceChildren();
+      count.textContent = String(caseHistory.length);
+      summary.textContent = `${caseHistory.length} ${caseHistory.length === 1 ? "CASE" : "CASES"}`;
+      if (!caseHistory.length) {
+        list.innerHTML = '<div class="empty-state"><i data-lucide="files" class="icon" aria-hidden="true"></i><p>No reviewed images in this session yet.</p></div>';
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+      caseHistory.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = "record-item";
+        const name = document.createElement("div");
+        name.className = "record-name";
+        name.textContent = `Case ${String(caseHistory.length - index).padStart(2, "0")}`;
+        const label = document.createElement("div");
+        label.className = `record-label ${item.label === "benign" ? "benign" : "cancer"}`;
+        label.textContent = item.label;
+        const confidence = document.createElement("div");
+        confidence.className = "record-confidence";
+        confidence.textContent = `${(item.confidence * 100).toFixed(1)}% score`;
+        const time = document.createElement("div");
+        time.className = "record-time";
+        time.textContent = new Date(item.time).toLocaleString();
+        row.append(name, label, confidence, time);
+        list.append(row);
+      });
+    }
+
+    function renderActivity() {
+      const list = document.querySelector("#activityList");
+      if (!list) return;
+      list.replaceChildren();
+      if (!activityHistory.length) {
+        list.innerHTML = '<div class="empty-state"><i data-lucide="activity" class="icon" aria-hidden="true"></i><p>Workspace actions will appear here.</p></div>';
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+      activityHistory.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "record-item";
+        const action = document.createElement("div");
+        action.className = "record-name";
+        action.textContent = item.action;
+        const time = document.createElement("div");
+        time.className = "record-time";
+        time.textContent = new Date(item.time).toLocaleString();
+        row.append(action, time);
+        list.append(row);
+      });
+    }
+
+    function activateView(name) {
+      document.querySelectorAll(".nav-item[data-view]").forEach(button => {
+        const active = button.dataset.view === name;
+        button.classList.toggle("active", active);
+        if (active) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      document.querySelectorAll(".app-view").forEach(view => view.classList.toggle("active", view.id === `${name}View`));
+      document.querySelector("#breadcrumbTitle").textContent = ({ review: "Colon tissue", cases: "Cases", model: "Model", activity: "Activity", settings: "Settings" })[name];
+      if (name === "cases") renderCases();
+      if (name === "activity") renderActivity();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3800);
+    }
+
+    async function checkServiceStatus() {
+      try {
+        const response = await fetch("/api/health");
+        if (!response.ok) throw new Error("Model service is unavailable.");
+        const health = await response.json();
+        const currentSelection = selectedModel.value;
+        const optionsChanged = selectedModel.options.length !== health.models.length
+          || health.models.some((model, index) => selectedModel.options[index]?.value !== model.id);
+        if (optionsChanged) {
+          selectedModel.replaceChildren(...health.models.map(model => {
+            const option = document.createElement("option");
+            option.value = model.id;
+            option.textContent = model.label;
+            return option;
+          }));
+        }
+        selectedModel.value = health.models.some(model => model.id === currentSelection)
+          ? currentSelection
+          : health.default_model;
+        headerStatus.classList.add("online");
+        headerStatusText.textContent = "Inference online";
+        serviceDot.style.background = "#72d49a";
+        serviceDot.style.boxShadow = "0 0 0 3px #72d49a24";
+        const gradcamStatus = health.models.every(model => model.gradcam_available) ? "Grad-CAM ready" : "Grad-CAM limited";
+        serviceDescription.textContent = `${health.models.length} model${health.models.length === 1 ? "" : "s"} loaded · ${gradcamStatus} · processed locally.`;
+        return true;
+      } catch {
+        headerStatus.classList.remove("online");
+        headerStatusText.textContent = "Inference offline";
+        serviceDot.style.background = "#e8b654";
+        serviceDot.style.boxShadow = "0 0 0 3px #e8b65424";
+        serviceDescription.textContent = "Start the local model service to enable image classification.";
+        return false;
+      }
+    }
+
+    function formatSize(bytes) {
+      return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function clearPreview() {
+      const hadImage = Boolean(imageFile);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
+      imageFile = null;
+      resultPanel.classList.remove("visible");
+      explanationPanel.classList.remove("visible");
+      dropzone.classList.remove("has-image");
+      dropzone.innerHTML = `
+        <input class="file-input" id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a histology image">
+        <div class="upload-symbol"><i data-lucide="image-plus" class="icon" aria-hidden="true"></i></div><p class="drop-title">Drop a tissue image here</p><p class="drop-hint">or choose a file from this device</p>
+        <button class="choose-button" id="chooseButton" type="button"><i data-lucide="folder-open" class="icon" aria-hidden="true"></i>Choose image</button><div class="file-types">PNG, JPG, WEBP · max 20 MB</div>`;
+      bindUploadControls();
+      analyzeButton.disabled = true;
+      analyzeButton.innerHTML = '<i data-lucide="scan-search" class="icon" aria-hidden="true"></i><span>Choose an image</span>';
+      if (window.lucide) window.lucide.createIcons();
+      if (hadImage) recordActivity("Image removed from review");
+    }
+
+    function showPreview(file) {
+      if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showToast("Choose a valid image file (JPG, PNG, or WEBP).");
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        showToast("This image is larger than 20 MB. Choose a smaller file.");
+        return;
+      }
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      resultPanel.classList.remove("visible");
+      explanationPanel.classList.remove("visible");
+      imageFile = file;
+      previewUrl = URL.createObjectURL(file);
+      recordActivity("Image selected for review");
+      dropzone.classList.add("has-image");
+      dropzone.innerHTML = `
+        <div class="preview-wrap"><span class="preview-tag">Local preview · not analyzed</span><img class="preview-image" src="${previewUrl}" alt="Selected histology image preview"></div>
+        <div class="image-meta"><span class="image-meta-name" title="${escapeAttribute(file.name)}">${escapeHtml(file.name)}</span><span class="image-meta-size">${formatSize(file.size)}</span><button class="clear-image" id="clearButton" type="button" aria-label="Remove selected image" title="Remove image"><i data-lucide="x" class="icon" aria-hidden="true"></i></button></div>`;
+      document.querySelector("#clearButton").addEventListener("click", clearPreview);
+      analyzeButton.disabled = false;
+      analyzeButton.innerHTML = '<i data-lucide="scan-search" class="icon" aria-hidden="true"></i><span>Run detection</span>';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function escapeHtml(value) {
+      const element = document.createElement("span");
+      element.textContent = value;
+      return element.innerHTML;
+    }
+
+    function escapeAttribute(value) {
+      return value.replace(/[&"<>']/g, character => ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;", "'": "&#39;" })[character]);
+    }
+
+    function bindUploadControls() {
+      const currentInput = document.querySelector("#imageInput");
+      document.querySelector("#chooseButton").addEventListener("click", () => currentInput.click());
+      currentInput.addEventListener("change", event => showPreview(event.target.files[0]));
+    }
+
+    bindUploadControls();
+    dropzone.addEventListener("dragover", event => { event.preventDefault(); dropzone.classList.add("dragging"); });
+    dropzone.addEventListener("dragleave", event => { if (!dropzone.contains(event.relatedTarget)) dropzone.classList.remove("dragging"); });
+    dropzone.addEventListener("drop", event => { event.preventDefault(); dropzone.classList.remove("dragging"); showPreview(event.dataTransfer.files[0]); });
+
+    analyzeButton.addEventListener("click", async () => {
+      if (!imageFile) return;
+      analyzeButton.disabled = true;
+      resultPanel.classList.remove("visible");
+      explanationPanel.classList.remove("visible");
+      analyzeButton.innerHTML = '<i data-lucide="loader-circle" class="icon" aria-hidden="true"></i><span>Connecting…</span>';
+      if (window.lucide) window.lucide.createIcons();
+      try {
+        const form = new FormData();
+        form.append("image", imageFile);
+        form.append("model", selectedModel.value);
+        const response = await fetch("/api/predict", { method: "POST", body: form });
+        if (!response.ok) throw new Error(`Inference service returned ${response.status}.`);
+        const prediction = await response.json();
+        if (!["adenocarcinoma", "benign"].includes(prediction.label) || !Number.isFinite(prediction.probability_benign) || prediction.probability_benign < 0 || prediction.probability_benign > 1) throw new Error("The inference service returned an unexpected response.");
+        renderResult(prediction);
+        const confidence = prediction.label === "benign" ? prediction.probability_benign : 1 - prediction.probability_benign;
+        if (historyEnabled) {
+          caseHistory.unshift({ label: prediction.label, confidence, model: prediction.model_label, time: new Date().toISOString() });
+          caseHistory = caseHistory.slice(0, 100);
+          writeSessionList("cellscopeCases", caseHistory);
+          renderCases();
+        }
+        recordActivity(`Model result: ${prediction.label}`);
+      } catch (error) {
+        let message = "Could not analyze this image. Please try again.";
+        if (error instanceof TypeError) message = "Inference service is not connected. Your image has not been uploaded or classified.";
+        else if (error.message) message = error.message;
+        showToast(message);
+      } finally {
+        analyzeButton.disabled = false;
+        analyzeButton.innerHTML = '<i data-lucide="scan-search" class="icon" aria-hidden="true"></i><span>Run detection</span>';
+        if (window.lucide) window.lucide.createIcons();
+      }
+    });
+
+    function renderResult(prediction) {
+      const benign = prediction.label === "benign";
+      const confidence = benign ? prediction.probability_benign : 1 - prediction.probability_benign;
+      document.querySelector(".preview-tag").textContent = "Analyzed locally";
+      document.querySelector("#resultTitle").textContent = prediction.model_label || "Model output";
+      const label = document.querySelector("#resultLabel");
+      label.textContent = prediction.label;
+      label.classList.toggle("cancer", !benign);
+      document.querySelector("#resultDetail").textContent = `Reported confidence ${(confidence * 100).toFixed(1)}% · threshold 0.50`;
+      const fill = document.querySelector("#resultFill");
+      fill.style.width = `${Math.max(0, Math.min(100, confidence * 100))}%`;
+      fill.classList.toggle("cancer", !benign);
+      resultPanel.classList.add("visible");
+      if (prediction.gradcam_overlay && previewUrl) {
+        explanationPanel.classList.remove("unavailable");
+        camOriginal.src = previewUrl;
+        camOverlay.src = prediction.gradcam_overlay;
+        camOverlay.style.opacity = String(Number(camIntensity.value) / 100);
+        camLevelValue.textContent = `${camIntensity.value}%`;
+        camLayerLabel.textContent = prediction.gradcam_layer || "Grad-CAM";
+        camNote.textContent = `Warmer colors mark regions that contributed more to the ${prediction.label} score from ${prediction.model_label}. This is a model visualization, not a medical explanation.`;
+        explanationPanel.classList.add("visible");
+      } else {
+        explanationPanel.classList.add("unavailable");
+        camOriginal.removeAttribute("src");
+        camOverlay.removeAttribute("src");
+        camOverlay.style.opacity = "1";
+        camLevelValue.textContent = "70%";
+        camNote.textContent = prediction.gradcam_note || "Grad-CAM was unavailable for this model.";
+        explanationPanel.classList.add("visible");
+      }
+    }
+
+    camIntensity.addEventListener("input", event => {
+      const level = Number(event.target.value);
+      camLevelValue.textContent = `${level}%`;
+      camOverlay.style.opacity = String(level / 100);
+    });
+
+    selectedModel.addEventListener("change", () => {
+      resultPanel.classList.remove("visible");
+      explanationPanel.classList.remove("visible");
+      if (imageFile) document.querySelector(".preview-tag").textContent = "Model changed · run analysis again";
+    });
+
+    document.querySelectorAll(".nav-item[data-view]").forEach(button => button.addEventListener("click", () => activateView(button.dataset.view)));
+    document.querySelector("#historyToggle").checked = historyEnabled;
+    document.querySelector("#historyToggle").addEventListener("change", event => {
+      historyEnabled = event.target.checked;
+      sessionStorage.setItem("cellscopeHistoryEnabled", String(historyEnabled));
+      if (!historyEnabled) {
+        caseHistory = [];
+        sessionStorage.removeItem("cellscopeCases");
+        renderCases();
+      }
+      showToast(historyEnabled ? "Case summaries will be kept for this session." : "Session case history cleared and saving is off.");
+    });
+    document.querySelector("#clearHistoryButton").addEventListener("click", () => {
+      caseHistory = [];
+      sessionStorage.removeItem("cellscopeCases");
+      renderCases();
+      recordActivity("Case history cleared");
+      showToast("Session case history cleared.");
+    });
+    document.querySelector("#helpButton").addEventListener("click", () => showToast("Grad-CAM highlights image regions that influenced the selected model. It is not a medical explanation or diagnosis."));
+    renderCases();
+    renderActivity();
+    checkServiceStatus();
+    window.setInterval(checkServiceStatus, 5000);
+    window.addEventListener("storage", event => {
+      if (event.key === "cellscopeTheme") document.documentElement.dataset.theme = event.newValue || "canopy";
+    });
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>

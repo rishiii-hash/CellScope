@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f0">
+  <title>Cellscope | Color themes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root { color-scheme: light; --ink: #1c2824; --muted: #727d77; --line: #dfe4dc; --paper: #f4f5f0; --forest: #183b31; --forest-soft: #254b3e; --lime: #c9f56c; --nav-active: #2b5144; --pattern: #d5dbd2; --mono: "DM Mono", Consolas, monospace; --sans: "DM Sans", "Segoe UI", sans-serif; --display: "Manrope", "Segoe UI", sans-serif; }
+    :root[data-theme="lagoon"] { --forest: #153d49; --forest-soft: #235769; --lime: #79e3db; --nav-active: #285969; --pattern: #d1dfdf; }
+    :root[data-theme="canyon"] { --forest: #573526; --forest-soft: #704832; --lime: #ffbf77; --nav-active: #79543b; --pattern: #e6d7cc; }
+    :root[data-theme="berry"] { --forest: #4d3045; --forest-soft: #67435e; --lime: #f1a9c0; --nav-active: #704b66; --pattern: #dfd2dc; }
+    :root[data-theme="olive"] { --forest: #41482a; --forest-soft: #586039; --lime: #d9e881; --nav-active: #626b3e; --pattern: #dce0ca; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--paper) radial-gradient(var(--pattern) .65px, transparent .65px); background-size: auto, 15px 15px; color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    .page { width: min(1040px, calc(100% - 48px)); margin: auto; padding: 30px 0 42px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .mini-brand { display: flex; align-items: center; gap: 9px; color: var(--forest); font: 800 14px var(--display); }
+    .mini-mark { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid #c9d5c7; border-radius: 50%; background: white; }
+    .mini-mark .icon { width: 16px; height: 16px; }
+    .back-link { color: #52675b; font-size: 12px; text-decoration: none; }
+    .back-link:hover { text-decoration: underline; }
+    .eyebrow { margin-top: 25px; color: #68786e; font: 10px var(--mono); text-transform: uppercase; }
+    h1 { margin: 8px 0 7px; font: 700 29px var(--display); }
+    .intro { margin: 0; color: var(--muted); font-size: 13px; }
+    .theme-list { display: grid; gap: 12px; margin-top: 24px; }
+    .theme-choice { display: grid; grid-template-columns: minmax(180px, .9fr) minmax(260px, 1.1fr) auto; align-items: center; gap: 20px; min-height: 136px; padding: 14px 17px; border: 1px solid var(--line); border-radius: 7px; background: #ffffffdd; text-align: left; cursor: pointer; transition: border-color 150ms ease, transform 150ms ease; }
+    .theme-choice:hover { transform: translateY(-1px); border-color: #9aab9c; }
+    .theme-choice[aria-pressed="true"] { border-color: var(--sample-accent); box-shadow: inset 0 0 0 1px var(--sample-accent); }
+    .theme-choice[data-theme="canopy"] { --sample-forest: #183b31; --sample-soft: #254b3e; --sample-accent: #c9f56c; }
+    .theme-choice[data-theme="lagoon"] { --sample-forest: #153d49; --sample-soft: #235769; --sample-accent: #79e3db; }
+    .theme-choice[data-theme="canyon"] { --sample-forest: #573526; --sample-soft: #704832; --sample-accent: #ffbf77; }
+    .theme-choice[data-theme="berry"] { --sample-forest: #4d3045; --sample-soft: #67435e; --sample-accent: #f1a9c0; }
+    .theme-choice[data-theme="olive"] { --sample-forest: #41482a; --sample-soft: #586039; --sample-accent: #d9e881; }
+    .theme-name { display: flex; align-items: center; gap: 9px; font: 700 15px var(--display); }
+    .theme-number { color: #8a958d; font: 10px var(--mono); }
+    .theme-copy { margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .swatches { display: flex; gap: 6px; margin-top: 11px; }
+    .swatch { width: 15px; height: 15px; border: 1px solid #00000012; border-radius: 50%; background: var(--sample-forest); }
+    .swatch:nth-child(2) { background: var(--sample-soft); }
+    .swatch:nth-child(3) { background: var(--sample-accent); }
+    .preview { display: grid; height: 98px; overflow: hidden; grid-template-columns: 52px 1fr; border: 1px solid #e1e5de; border-radius: 5px; background: #fbfcf8; }
+    .preview-side { display: flex; flex-direction: column; align-items: center; gap: 11px; padding-top: 12px; background: var(--sample-forest); }
+    .preview-mark { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: white; color: var(--sample-forest); }
+    .preview-mark .icon { width: 12px; height: 12px; }
+    .preview-line { width: 22px; height: 3px; border-radius: 4px; background: #ffffff58; }
+    .preview-line.active { width: 34px; height: 13px; border-left: 2px solid var(--sample-accent); border-radius: 3px; background: var(--sample-soft); }
+    .preview-main { display: flex; align-items: center; gap: 10px; padding: 12px; }
+    .preview-content { flex: 1; }
+    .preview-title { width: 48%; height: 6px; border-radius: 3px; background: #728078; }
+    .preview-subtitle { width: 68%; height: 4px; margin-top: 6px; border-radius: 3px; background: #cbd2c9; }
+    .preview-button { width: 55px; height: 20px; border-radius: 4px; background: var(--sample-forest); }
+    .preview-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--sample-accent); }
+    .theme-state { min-width: 94px; color: #6d7a70; font: 9px var(--mono); text-align: right; text-transform: uppercase; }
+    .theme-choice[aria-pressed="true"] .theme-state { color: var(--sample-forest); }
+    .apply-note { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 16px; padding: 12px 14px; border-left: 2px solid var(--lime); background: color-mix(in srgb, var(--lime) 18%, white); color: #5d6c62; font-size: 11px; }
+    .apply-note strong { color: var(--forest); }
+    @media (max-width: 720px) { .page { width: min(100% - 28px, 520px); padding-top: 20px; } h1 { font-size: 25px; } .theme-choice { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 13px; } .preview { grid-column: 1 / -1; grid-row: 2; } .theme-state { grid-column: 2; grid-row: 1; } .apply-note { align-items: flex-start; flex-direction: column; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("cellscopeTheme") || "canopy"; } catch { document.documentElement.dataset.theme = "canopy"; }</script>
+</head>
+<body>
+  <main class="page">
+    <div class="topline"><div class="mini-brand"><span class="mini-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span>cellscope <span style="color:var(--muted);font:600 11px 'Space Grotesk',var(--display)">by Rishi</span></div><a class="back-link" href="/">Return to review</a></div>
+    <div class="eyebrow">Workspace appearance · 01—05</div>
+    <h1>Color themes</h1>
+    <p class="intro">Pick a palette to apply it to the Cellscope review workspace.</p>
+    <section class="theme-list" aria-label="Available color themes">
+      <button class="theme-choice" type="button" data-theme="canopy" aria-pressed="false"><div><div class="theme-name"><span class="theme-number">01</span>Canopy</div><p class="theme-copy">Forest green with electric citron. The original Cellscope palette.</p><div class="swatches"><i class="swatch"></i><i class="swatch"></i><i class="swatch"></i></div></div><div class="preview"><div class="preview-side"><span class="preview-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span><i class="preview-line active"></i><i class="preview-line"></i></div><div class="preview-main"><div class="preview-content"><div class="preview-title"></div><div class="preview-subtitle"></div></div><i class="preview-dot"></i><div class="preview-button"></div></div></div><span class="theme-state"></span></button>
+      <button class="theme-choice" type="button" data-theme="lagoon" aria-pressed="false"><div><div class="theme-name"><span class="theme-number">02</span>Lagoon</div><p class="theme-copy">Deep teal with bright mineral aqua. Cool and precise.</p><div class="swatches"><i class="swatch"></i><i class="swatch"></i><i class="swatch"></i></div></div><div class="preview"><div class="preview-side"><span class="preview-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span><i class="preview-line active"></i><i class="preview-line"></i></div><div class="preview-main"><div class="preview-content"><div class="preview-title"></div><div class="preview-subtitle"></div></div><i class="preview-dot"></i><div class="preview-button"></div></div></div><span class="theme-state"></span></button>
+      <button class="theme-choice" type="button" data-theme="canyon" aria-pressed="false"><div><div class="theme-name"><span class="theme-number">03</span>Canyon</div><p class="theme-copy">Dark clay and warm apricot. More human, less clinical.</p><div class="swatches"><i class="swatch"></i><i class="swatch"></i><i class="swatch"></i></div></div><div class="preview"><div class="preview-side"><span class="preview-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span><i class="preview-line active"></i><i class="preview-line"></i></div><div class="preview-main"><div class="preview-content"><div class="preview-title"></div><div class="preview-subtitle"></div></div><i class="preview-dot"></i><div class="preview-button"></div></div></div><span class="theme-state"></span></button>
+      <button class="theme-choice" type="button" data-theme="berry" aria-pressed="false"><div><div class="theme-name"><span class="theme-number">04</span>Berry</div><p class="theme-copy">Muted aubergine with a soft rose highlight.</p><div class="swatches"><i class="swatch"></i><i class="swatch"></i><i class="swatch"></i></div></div><div class="preview"><div class="preview-side"><span class="preview-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span><i class="preview-line active"></i><i class="preview-line"></i></div><div class="preview-main"><div class="preview-content"><div class="preview-title"></div><div class="preview-subtitle"></div></div><i class="preview-dot"></i><div class="preview-button"></div></div></div><span class="theme-state"></span></button>
+      <button class="theme-choice" type="button" data-theme="olive" aria-pressed="false"><div><div class="theme-name"><span class="theme-number">05</span>Olive</div><p class="theme-copy">Field olive with pale chartreuse. Quiet and earthy.</p><div class="swatches"><i class="swatch"></i><i class="swatch"></i><i class="swatch"></i></div></div><div class="preview"><div class="preview-side"><span class="preview-mark"><i data-lucide="microscope" class="icon" aria-hidden="true"></i></span><i class="preview-line active"></i><i class="preview-line"></i></div><div class="preview-main"><div class="preview-content"><div class="preview-title"></div><div class="preview-subtitle"></div></div><i class="preview-dot"></i><div class="preview-button"></div></div></div><span class="theme-state"></span></button>
+    </section>
+    <div class="apply-note" aria-live="polite"><span id="applyMessage">Select a palette to apply it.</span><span>Saved on this browser</span></div>
+  </main>
+  <script>
+    const themes = [...document.querySelectorAll(".theme-choice")];
+    const applyMessage = document.querySelector("#applyMessage");
+
+    function setTheme(theme) {
+      const selected = themes.some(option => option.dataset.theme === theme) ? theme : "canopy";
+      document.documentElement.dataset.theme = selected;
+      themes.forEach(option => {
+        const active = option.dataset.theme === selected;
+        option.setAttribute("aria-pressed", String(active));
+        option.querySelector(".theme-state").textContent = active ? "Active theme" : "Click to apply";
+      });
+      applyMessage.innerHTML = `<strong>${selected[0].toUpperCase()}${selected.slice(1)}</strong> is active for Cellscope.`;
+    }
+
+    themes.forEach(option => option.addEventListener("click", () => {
+      localStorage.setItem("cellscopeTheme", option.dataset.theme);
+      setTheme(option.dataset.theme);
+    }));
+    window.addEventListener("storage", event => {
+      if (event.key === "cellscopeTheme") setTheme(event.newValue || "canopy");
+    });
+    setTheme(localStorage.getItem("cellscopeTheme") || "canopy");
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
